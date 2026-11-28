@@ -1,0 +1,125 @@
+{
+  "$schema": "./component-manifest.v1.json",
+  "component": "Example",
+  "intent": "Show a format sample: a compound component that uses every field and every kind of check.",
+  "use_when": ["Learning or reviewing the manifest format"],
+  "avoid_when": [
+    {
+      "case": "Describing a real component",
+      "use": "the <name>.manifest.json next to that component"
+    }
+  ],
+  "props": {},
+  "parts": {
+    "Root": {
+      "meaning": "The container that holds every other part.",
+      "props": {
+        "variant": {
+          "meaning": "How much the example stands out from its surroundings.",
+          "default": "neutral",
+          "values": {
+            "neutral": "Sits on the page like any other content.",
+            "destructive": "Warns that its action deletes data."
+          }
+        }
+      }
+    },
+    "Title": { "meaning": "The name of the example, read first by assistive technology." },
+    "Content": { "meaning": "The body of the example." },
+    "Actions": { "meaning": "The row of buttons that act on the example." },
+    "Field": {
+      "meaning": "A text field inside the example.",
+      "props": {
+        "iconOnly": {
+          "meaning": "The field shows only an icon as its decoration.",
+          "default": false
+        }
+      }
+    }
+  },
+  "rules": [
+    {
+      "id": "example-icon-only-field-needs-label",
+      "level": "error",
+      "category": "a11y",
+      "description": "An icon-only field needs an accessible name.",
+      "check": {
+        "kind": "requires_prop_when",
+        "target": "Example.Field",
+        "when": { "iconOnly": true },
+        "require_any": ["aria-label", "aria-labelledby"]
+      }
+    },
+    {
+      "id": "example-root-not-clickable",
+      "level": "error",
+      "description": "The root is not interactive; put actions in Example.Actions.",
+      "check": { "kind": "forbids_prop", "target": "Example.Root", "props": ["onClick"] }
+    },
+    {
+      "id": "example-requires-title",
+      "level": "error",
+      "description": "Every example has exactly one title.",
+      "check": {
+        "kind": "part_count",
+        "parent": "Example.Root",
+        "part": "Example.Title",
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "example-part-order",
+      "level": "error",
+      "description": "Title, content and actions appear in that order.",
+      "check": {
+        "kind": "part_order",
+        "parent": "Example.Root",
+        "order": ["Example.Title", "Example.Content", "Example.Actions"]
+      }
+    },
+    {
+      "id": "example-destructive-not-first-focus",
+      "level": "error",
+      "description": "A destructive button is never the first thing that receives focus.",
+      "check": {
+        "kind": "first_focusable",
+        "scope": "Example.Actions",
+        "must_not_match": { "component": "Button", "props": { "variant": "destructive" } }
+      }
+    },
+    {
+      "id": "example-one-primary-action",
+      "level": "error",
+      "description": "The actions hold at most one primary button.",
+      "check": {
+        "kind": "max_in_scope",
+        "target": { "component": "Button", "props": { "variant": "primary" } },
+        "scope": ["Example.Actions", "form"],
+        "max": 1
+      }
+    },
+    {
+      "id": "example-field-labelled",
+      "level": "error",
+      "category": "a11y",
+      "description": "Every field has a label; a placeholder is not one.",
+      "check": {
+        "kind": "labelled",
+        "target": "Example.Field",
+        "require_any": ["aria-label", "aria-labelledby", "label-for", "wrapping-label"]
+      }
+    },
+    {
+      "id": "example-destructive-means-irreversible",
+      "level": "warning",
+      "description": "Use the destructive variant only when the action deletes data that cannot be recovered."
+    }
+  ],
+  "a11y": {
+    "role": "group",
+    "keyboard": [{ "key": "Tab", "action": "Moves focus through the field and the actions." }],
+    "focus": "Focus is never moved on mount."
+  },
+  "examples": ["Default", "Destructive"]
+}

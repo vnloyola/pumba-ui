@@ -8,5 +8,5 @@
     "rootDir": "src"
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.*", "src/**/*.stories.*", "src/icons.ts"]
+  "exclude": ["src/**/*.test.*", "src/**/*.stories.*", "src/**/*.examples.*", "src/icons.ts"]
 }

@@ -460,8 +460,14 @@ packages/ui/src/button/
 ├── button.css
 ├── button.stories.tsx
 ├── button.test.tsx
+├── button.manifest.json
+├── button.examples.tsx
 └── index.ts
 ```
+
+The manifest and the examples are described in section 20. Neither is part of the published
+package: `tsconfig.build.json` leaves the examples out of the emitted types, and
+`scripts/check-release-type.mjs` does not count either file as published.
 
 New components are generated with `pnpm add:component <Name>` (PascalCase, for example
 `Button` or `ButtonGroup`). The command creates the folder, adds the export to `src/index.ts`
@@ -880,3 +886,75 @@ and a skill keeps the design rules out of the guide. The skill ships in the pack
 reason: a copy installed from the repository stays frozen while the package moves on, so its rules
 could name a variant the installed version does not have (`destructive` was missing from 0.1.0).
 Claude Code only finds skills in `.claude/skills/`, so the project keeps a pointer there.
+
+## 20. Component manifest
+
+Every component has a manifest, `<name>.manifest.json`, next to its source. It describes the
+component for machines and people at once: what it is for, what its own props mean, the rules of
+correct use and the canonical examples. The validator, the MCP server, the generated JSON Schemas,
+the agent actions and the generated docs all read it, so it is the one place where that knowledge
+lives. The words used here (rule, check, region, canonical example…) are defined in
+[`GLOSSARY.md`](../GLOSSARY.md).
+
+The format is the JSON Schema in `packages/ui/schemas/component-manifest.v1.json`, which each
+manifest names in its `$schema`. `packages/ui/schemas/component-manifest.v1.example.json` is a
+complete example that uses every field and every kind of check; `component-manifest.test.mjs`
+validates it.
+
+| Field | Holds |
+| --- | --- |
+| `component` | The exported name. |
+| `intent` | One sentence with the purpose an agent matches against what it wants to build. |
+| `use_when` | Situations where the component is the right choice. |
+| `avoid_when` | Situations that look like a fit but are not, each with what to `use` instead. |
+| `props` | The component's own props by name, each with its `meaning`, the meaning of each of its `values` when it is a union, and its `default`. |
+| `parts` | Compound components only: each part with its `meaning` and its own `props`. |
+| `rules` | Rules of use: `id`, `level` (`error` or `warning`), optional `category` (`a11y`), `description` and optional `check`. |
+| `a11y` | What the component guarantees by itself: `role`, `keyboard` and `focus`. |
+| `examples` | Export names of `<name>.examples.tsx`. |
+
+**Types live in TypeScript.** `props` lists only the props the component declares itself, not the
+native ones it extends, and never their type, union values or optionality: those come from the
+TypeScript type, and a test fails when the two disagree. The `default` is in the manifest because
+it lives in the component's destructuring, not in its type. See
+[ADR 0002](adr/0002-typescript-owns-prop-types.md).
+
+**Checks.** A rule with level `error` has a `check`, a predicate the evaluator runs over the
+consumer's JSX without rendering it. A rule without one is a guidance rule: agents and people read
+it, no machine enforces it. Components are named as `Button`, as `Dialog.Content` for a part, or by
+a lowercase native tag (`form`). A matcher, `{ "component": "Button", "props": { "variant":
+"primary" } }`, counts a prop that is not written as its `default`. The kinds are:
+
+| `kind` | Passes when |
+| --- | --- |
+| `requires_prop_when` | `target` with the props in `when` also has one of `require_any`. |
+| `forbids_prop` | `target` has none of `props`. |
+| `part_count` | Inside `parent`, `part` appears between `min` and `max` times. |
+| `part_order` | Inside `parent`, the parts of `order` that are present appear in that order. |
+| `first_focusable` | The first focusable element inside `scope` does not match `must_not_match`. |
+| `max_in_scope` | In the region, the nearest ancestor listed in `scope`, at most `max` elements match `target`. |
+| `labelled` | `target` has an accessible name from one of `require_any`: `aria-label`, `aria-labelledby`, `label-for` (a `<label htmlFor>` pointing at its `id`) or `wrapping-label`. A placeholder never counts. |
+
+A check that cannot be decided from one file, because the parts are composed in another component,
+is reported as unverifiable, never as an error. A new kind is a minor change to the schema. See
+[ADR 0003](adr/0003-declarative-checks-over-static-jsx.md).
+
+**Rule ids** are kebab-case and stable, because the validator reports them and agents learn them.
+A rule that the `pumba-design` skill also states uses the same id as the skill's anchor for it.
+
+**Accessibility** splits in two: `a11y` holds what the component guarantees, and what the consumer
+must provide, such as a label, is a rule with `category: "a11y"`, so the validator can check it.
+
+**Canonical examples** are named exports of `<name>.examples.tsx`: small, self-contained uses that
+follow every rule and are the code an agent should copy. They run as tests.
+
+**Not published yet.** Manifests and examples stay in the repository until the validator and the
+MCP server ship with them, so their format can still change without a major release. See
+[ADR 0001](adr/0001-manifests-ship-with-the-validator-and-mcp.md).
+
+`pnpm add:component` writes a manifest whose `intent` and `use_when` are empty, which fails the
+schema on purpose until someone writes them, and an examples file with a `Default` export.
+
+**Why:** a type says what an agent may write, but not when to use a component or whether it was
+used well. Keeping that knowledge as data, in one file per component, lets every tool read the same
+rules, and keeping the types in TypeScript means the manifest cannot contradict the code.
