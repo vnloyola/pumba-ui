@@ -4,7 +4,7 @@ const [base = "origin/dev"] = process.argv.slice(2);
 const { PR_TITLE: title = "", SKIP: skip } = process.env;
 
 const published = /^packages\/(tokens|ui)\/(src\/|skills\/|USAGE\.md$)/;
-const notPublished = /\.(test|stories)\.[a-z]+$/;
+const notPublished = /\.(test|stories|examples)\.[a-z]+$|\.manifest\.json$/;
 const releasing = /^((feat|fix|perf|revert)(\([^)]*\))?!?|[a-z]+(\([^)]*\))?!):/;
 
 const changed = execFileSync("git", ["diff", "--name-only", `${base}...HEAD`], { encoding: "utf8" })

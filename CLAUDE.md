@@ -12,6 +12,8 @@ no component, prop, token or option without a real use for it.
 | `packages/ui` | The component library: Vite (JS), `tsc` (types), `postcss-import` (CSS) |
 | `apps/storybook` | Isolated development and the generated token pages |
 | `docs/api-conventions.md` | The public API contract. Source of truth for every component |
+| `docs/adr/` | Architecture and scope decisions that are not public API; they link to the contract |
+| `GLOSSARY.md` | The project's vocabulary (manifest, rule, check, region…). Use its terms |
 
 `ui` and `storybook` consume `tokens` from its `dist/`, so `tokens` builds first.
 
@@ -51,8 +53,9 @@ before deciding, then record it in that file. Build a new component with
 - Variants are string unions reflected as `data-variant` and `data-size`; the default value is
   always written to the attribute.
 - Every component that renders its own element accepts `render`.
-- A component folder holds `<name>.tsx`, `<name>.css`, `<name>.stories.tsx`, `<name>.test.tsx`
-  and `index.ts`, in kebab-case.
+- A component folder holds `<name>.tsx`, `<name>.css`, `<name>.stories.tsx`, `<name>.test.tsx`,
+  `<name>.manifest.json`, `<name>.examples.tsx` and `index.ts`, in kebab-case. The manifest
+  follows section 20 of `docs/api-conventions.md`.
 - Relative imports inside `packages/ui/src` carry the `.js` extension.
 
 ## CSS and tokens
@@ -83,9 +86,9 @@ before deciding, then record it in that file. Build a new component with
   `feat(tokens)!: rename a token`, or a `BREAKING CHANGE:` footer.
 - The squash merge uses the PR title as the commit message on `dev`, so CI validates the title
   (`commitlint.config.mjs`). `pnpm lint:title` checks one by hand.
-- A PR into `dev` that changes what `tokens` or `ui` publish (their `src` outside tests and
-  stories, `packages/ui/USAGE.md` or `packages/ui/skills`) needs a type that releases (`feat`,
-  `fix`, `perf`, `revert` or `!`); CI fails otherwise (`scripts/check-release-type.mjs`). A change
+- A PR into `dev` that changes what `tokens` or `ui` publish (their `src` outside tests,
+  stories, manifests and examples, `packages/ui/USAGE.md` or `packages/ui/skills`) needs a type
+  that releases (`feat`, `fix`, `perf`, `revert` or `!`); CI fails otherwise (`scripts/check-release-type.mjs`). A change
   that should not reach npm gets the `no-release` label.
 - Releases are automatic. Merging `dev -> main` runs `.github/workflows/release.yml`, where
   semantic-release (`release.config.mjs`) reads the commits since the last tag, publishes

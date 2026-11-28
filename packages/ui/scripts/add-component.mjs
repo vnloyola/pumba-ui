@@ -11,6 +11,8 @@ const FILES = [
   ["component.css.tpl", "__name__.css"],
   ["component.stories.tsx.tpl", "__name__.stories.tsx"],
   ["component.test.tsx.tpl", "__name__.test.tsx"],
+  ["component.manifest.json.tpl", "__name__.manifest.json"],
+  ["component.examples.tsx.tpl", "__name__.examples.tsx"],
   ["index.ts.tpl", "index.ts"],
 ];
 

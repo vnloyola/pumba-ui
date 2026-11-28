@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pumba component manifest, version 1",
+  "description": "The machine- and human-readable description of one component. Prop types come from TypeScript; the manifest holds what they mean, the rules of use and the canonical examples. See section 20 of docs/api-conventions.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["component", "intent", "use_when", "avoid_when", "props", "rules", "examples"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "component": {
+      "description": "The exported name of the component.",
+      "$ref": "#/$defs/pascalName"
+    },
+    "intent": {
+      "description": "The one-sentence purpose an agent matches against what it wants to build.",
+      "$ref": "#/$defs/text"
+    },
+    "use_when": {
+      "description": "Situations where this component is the right choice.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "avoid_when": {
+      "description": "Situations that look like a fit but are not, with what to use instead.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["case", "use"],
+        "properties": {
+          "case": { "$ref": "#/$defs/text" },
+          "use": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "props": {
+      "description": "The component's own props (not the native ones it extends), by name.",
+      "$ref": "#/$defs/props"
+    },
+    "parts": {
+      "description": "The parts of a compound component, by name (Root, Trigger, Content...). Simple components leave it out.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/pascalName" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["meaning"],
+        "properties": {
+          "meaning": { "$ref": "#/$defs/text" },
+          "props": { "$ref": "#/$defs/props" }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/rule" }
+    },
+    "a11y": {
+      "description": "The accessibility the component guarantees by itself. What the consumer must provide is a rule with category a11y.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "role": { "type": "string", "minLength": 1 },
+        "keyboard": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "action"],
+            "properties": {
+              "key": { "type": "string", "minLength": 1 },
+              "action": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "focus": { "$ref": "#/$defs/text" }
+      }
+    },
+    "examples": {
+      "description": "Export names of <name>.examples.tsx, the canonical examples.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/pascalName" }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "pascalName": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" },
+    "propName": { "type": "string", "pattern": "^[a-z][A-Za-z0-9-]*$" },
+    "scalar": { "anyOf": [{ "type": "string" }, { "type": "number" }, { "type": "boolean" }] },
+    "componentRef": {
+      "description": "A Pumba component or part (Button, Dialog.Content) or a native element (form, label).",
+      "type": "string",
+      "pattern": "^([A-Z][A-Za-z0-9]*(\\.[A-Z][A-Za-z0-9]*)?|[a-z][a-z0-9]*)$"
+    },
+    "propValues": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/propName" },
+      "additionalProperties": { "$ref": "#/$defs/scalar" }
+    },
+    "matcher": {
+      "description": "An element of a component, optionally with prop values. A prop that is not written counts as its default.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["component"],
+      "properties": {
+        "component": { "$ref": "#/$defs/componentRef" },
+        "props": { "$ref": "#/$defs/propValues" }
+      }
+    },
+    "props": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/propName" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["meaning"],
+        "properties": {
+          "meaning": { "$ref": "#/$defs/text" },
+          "default": { "$ref": "#/$defs/scalar" },
+          "values": {
+            "description": "The meaning of each value of a union prop.",
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": { "$ref": "#/$defs/text" }
+          }
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "level", "description"],
+      "properties": {
+        "id": {
+          "description": "Stable kebab-case id, shared with the anchor of the same rule in the pumba-design skill when it exists there.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        },
+        "level": { "enum": ["error", "warning"] },
+        "category": { "enum": ["a11y"] },
+        "description": { "$ref": "#/$defs/text" },
+        "check": { "$ref": "#/$defs/check" }
+      },
+      "if": { "properties": { "level": { "const": "error" } } },
+      "then": { "required": ["check"] }
+    },
+    "check": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "requires_prop_when",
+            "forbids_prop",
+            "part_count",
+            "part_order",
+            "first_focusable",
+            "max_in_scope",
+            "labelled"
+          ]
+        }
+      },
+      "oneOf": [
+        { "$ref": "#/$defs/requiresPropWhen" },
+        { "$ref": "#/$defs/forbidsProp" },
+        { "$ref": "#/$defs/partCount" },
+        { "$ref": "#/$defs/partOrder" },
+        { "$ref": "#/$defs/firstFocusable" },
+        { "$ref": "#/$defs/maxInScope" },
+        { "$ref": "#/$defs/labelled" }
+      ]
+    },
+    "requiresPropWhen": {
+      "description": "When target has the props in when, it must also have one of require_any.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "target", "when", "require_any"],
+      "properties": {
+        "kind": { "const": "requires_prop_when" },
+        "target": { "$ref": "#/$defs/componentRef" },
+        "when": { "$ref": "#/$defs/propValues" },
+        "require_any": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/propName" }
+        }
+      }
+    },
+    "forbidsProp": {
+      "description": "Target never takes any of these props.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "target", "props"],
+      "properties": {
+        "kind": { "const": "forbids_prop" },
+        "target": { "$ref": "#/$defs/componentRef" },
+        "props": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/propName" }
+        }
+      }
+    },
+    "partCount": {
+      "description": "Inside parent, part appears between min and max times.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "parent", "part"],
+      "anyOf": [{ "required": ["min"] }, { "required": ["max"] }],
+      "properties": {
+        "kind": { "const": "part_count" },
+        "parent": { "$ref": "#/$defs/componentRef" },
+        "part": { "$ref": "#/$defs/componentRef" },
+        "min": { "type": "integer", "minimum": 0 },
+        "max": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "partOrder": {
+      "description": "Inside parent, the listed parts that are present appear in this order.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "parent", "order"],
+      "properties": {
+        "kind": { "const": "part_order" },
+        "parent": { "$ref": "#/$defs/componentRef" },
+        "order": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/componentRef" }
+        }
+      }
+    },
+    "firstFocusable": {
+      "description": "The first focusable element inside scope does not match must_not_match.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "scope", "must_not_match"],
+      "properties": {
+        "kind": { "const": "first_focusable" },
+        "scope": { "$ref": "#/$defs/componentRef" },
+        "must_not_match": { "$ref": "#/$defs/matcher" }
+      }
+    },
+    "maxInScope": {
+      "description": "Inside the nearest ancestor from scope (the region), at most max elements match target.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "target", "scope", "max"],
+      "properties": {
+        "kind": { "const": "max_in_scope" },
+        "target": { "$ref": "#/$defs/matcher" },
+        "scope": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/componentRef" }
+        },
+        "max": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "labelled": {
+      "description": "Target has an accessible name from one of these sources. A placeholder never counts.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "target", "require_any"],
+      "properties": {
+        "kind": { "const": "labelled" },
+        "target": { "$ref": "#/$defs/componentRef" },
+        "require_any": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["aria-label", "aria-labelledby", "label-for", "wrapping-label"] }
+        }
+      }
+    }
+  }
+}

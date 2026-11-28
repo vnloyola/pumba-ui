@@ -27,6 +27,8 @@ read the sections named below instead of relying on memory, and do not copy them
 4. Tests: the five checks of section 17, plus a story `play` function for keyboard behavior that
    jsdom cannot run.
 5. Stories: section 18, with `Button` and `Card` as the reference, including the `...Dark` story.
+6. Manifest and canonical examples: section 20. Fill the generated `<name>.manifest.json` (it
+   fails the schema until `intent` and `use_when` are written) and `<name>.examples.tsx`.
 
 ## Record and check
 

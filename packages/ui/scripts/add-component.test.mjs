@@ -34,10 +34,12 @@ describe("toKebabCase", () => {
 });
 
 describe("addComponent", () => {
-  it("creates the five files with the name filled in", () => {
+  it("creates the seven files with the name filled in", () => {
     addComponent("Example", srcDir);
     expect(readdirSync(join(srcDir, "example")).sort()).toEqual([
       "example.css",
+      "example.examples.tsx",
+      "example.manifest.json",
       "example.stories.tsx",
       "example.test.tsx",
       "example.tsx",
@@ -48,6 +50,12 @@ describe("addComponent", () => {
     }
     expect(read("example", "example.tsx")).toContain("export function Example(");
     expect(read("example", "example.css")).toContain(".pumba-example {");
+    expect(JSON.parse(read("example", "example.manifest.json"))).toMatchObject({
+      $schema: "../../schemas/component-manifest.v1.json",
+      component: "Example",
+      examples: ["Default"],
+    });
+    expect(read("example", "example.examples.tsx")).toContain("export function Default(");
   });
 
   it("adds the export in order and the stylesheet import", () => {
