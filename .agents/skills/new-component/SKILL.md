@@ -1,10 +1,11 @@
 ---
-description: Build a new @pumba-ui/ui component following the repo's conventions
-argument-hint: <ComponentName> [card id]
+name: new-component
+description: Build a new @pumba-ui/ui component following the repo's conventions. Use when asked to create, add or build a component, with its name and optionally a Linear card id.
 ---
 
-Build the component `$ARGUMENTS` in `packages/ui`. The contract is `docs/api-conventions.md`;
-read the sections named below instead of relying on memory, and do not copy them anywhere.
+Build a new component in `packages/ui`. The request names the component (PascalCase) and,
+if there is one, the Linear card. The contract is `docs/api-conventions.md`; read the sections
+named below instead of relying on memory, and do not copy them anywhere.
 
 ## Before writing code
 
