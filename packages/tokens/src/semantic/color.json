@@ -152,7 +152,8 @@
           "light": "{primitive.color.neutral.800}",
           "dark": "{primitive.color.neutral.200}"
         }
-      }
+      },
+      "$description": "Accent background under the pointer."
     },
     "accent-pressed": {
       "$type": "color",
@@ -162,7 +163,8 @@
           "light": "{primitive.color.neutral.700}",
           "dark": "{primitive.color.neutral.300}"
         }
-      }
+      },
+      "$description": "Accent background while pressed."
     },
     "accent-subtle": {
       "$type": "color",
@@ -227,7 +229,8 @@
           "light": "{primitive.color.success.100}",
           "dark": "{primitive.color.success.900}"
         }
-      }
+      },
+      "$description": "Tinted background for success messages and badges."
     },
     "success-text": {
       "$type": "color",
@@ -237,7 +240,8 @@
           "light": "{primitive.color.success.700}",
           "dark": "{primitive.color.success.300}"
         }
-      }
+      },
+      "$description": "Text in the success color, on its subtle background or on a surface."
     },
     "error": {
       "$type": "color",
@@ -258,7 +262,8 @@
           "light": "{primitive.color.error.800}",
           "dark": "{primitive.color.error.300}"
         }
-      }
+      },
+      "$description": "Error background under the pointer."
     },
     "error-pressed": {
       "$type": "color",
@@ -268,7 +273,8 @@
           "light": "{primitive.color.error.900}",
           "dark": "{primitive.color.error.200}"
         }
-      }
+      },
+      "$description": "Error background while pressed."
     },
     "error-contrast": {
       "$type": "color",
@@ -289,7 +295,8 @@
           "light": "{primitive.color.error.100}",
           "dark": "{primitive.color.error.900}"
         }
-      }
+      },
+      "$description": "Tinted background for error messages and badges."
     },
     "error-text": {
       "$type": "color",
@@ -299,7 +306,8 @@
           "light": "{primitive.color.error.700}",
           "dark": "{primitive.color.error.300}"
         }
-      }
+      },
+      "$description": "Text in the error color, on its subtle background or on a surface."
     },
     "warning": {
       "$type": "color",
@@ -320,7 +328,8 @@
           "light": "{primitive.color.warning.100}",
           "dark": "{primitive.color.warning.900}"
         }
-      }
+      },
+      "$description": "Tinted background for warning messages and badges."
     },
     "warning-text": {
       "$type": "color",
@@ -330,7 +339,8 @@
           "light": "{primitive.color.warning.700}",
           "dark": "{primitive.color.warning.300}"
         }
-      }
+      },
+      "$description": "Text in the warning color, on its subtle background or on a surface."
     }
   }
 }
