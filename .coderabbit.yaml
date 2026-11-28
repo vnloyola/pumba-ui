@@ -11,7 +11,7 @@ reviews:
   path_instructions:
     - path: "packages/ui/src/**"
       instructions: >-
-        Check against docs/api-conventions.md and CLAUDE.md. Flag missing `render` support and
+        Check against docs/api-conventions.md and AGENTS.md. Flag missing `render` support and
         compound parts that do not follow section 6. Lint and check:package already enforce Base UI
         types, primitive tokens, lucide-react imports and .js extensions, so do not repeat those.
         Do not ask for comments, JSDoc or features no consumer needs.
