@@ -1,10 +1,13 @@
 import { writeFileSync } from "node:fs";
 import StyleDictionary from "style-dictionary";
+import { resolveReferences } from "style-dictionary/utils";
 import { buildFigmaTokens } from "./scripts/figma.mjs";
 
 const PREFIX = "pumba";
 
 const kebab = (path) => [PREFIX, ...path].join("-");
+const typographyPropertyName = (name, property) =>
+  `${name}-${property.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 const isPrimitive = (token) => token.path[0] === "primitive";
 const isSemantic = (token) => !isPrimitive(token);
 
@@ -25,10 +28,7 @@ const semanticDeclarations = (token) => {
   }
   if ($type === "typography") {
     return Object.entries($value).map(([property, value]) =>
-      declaration(
-        `${name}-${property.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
-        toVar(value),
-      ),
+      declaration(typographyPropertyName(name, property), toVar(value)),
     );
   }
   return [declaration(name, toVar($value))];
@@ -74,9 +74,8 @@ const tokenNames = (dictionary, filter) =>
     .filter(filter)
     .flatMap((token) =>
       token.original.$type === "typography"
-        ? Object.keys(token.original.$value).map(
-            (property) =>
-              `${kebab(token.path)}-${property.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
+        ? Object.keys(token.original.$value).map((property) =>
+            typographyPropertyName(kebab(token.path), property),
           )
         : [kebab(token.path)],
     );
@@ -99,6 +98,51 @@ StyleDictionary.registerFormat({
         "",
       ]),
     ].join("\n"),
+});
+
+const describeToken = (source, path) => {
+  let node = source;
+  let description = node.$description;
+  for (const segment of path) {
+    node = node[segment];
+    description = node.$description ?? description;
+  }
+  return description;
+};
+
+StyleDictionary.registerFormat({
+  name: "pumba/semantic-json",
+  format: ({ dictionary }) => {
+    const tokens = dictionary.allTokens.filter(isSemantic).map((token) => {
+      const { path, $value, original } = token;
+      const name = path.join(".");
+      const description = describeToken(sd.tokens, path);
+      if (!description?.trim()) throw new Error(`Missing description for ${name}`);
+      const variable = kebab(path);
+      const mode = original.$extensions?.mode;
+      const entry = { name, category: path[0], description };
+
+      if (original.$type === "typography") {
+        const cssVars = Object.fromEntries(
+          Object.keys(original.$value).map((property) => [
+            property,
+            `--${typographyPropertyName(variable, property)}`,
+          ]),
+        );
+        return { ...entry, cssVars, value: $value };
+      }
+
+      const value = mode
+        ? {
+            light: resolveReferences(mode.light, dictionary.tokens, { usesDtcg: true }),
+            dark: resolveReferences(mode.dark, dictionary.tokens, { usesDtcg: true }),
+          }
+        : $value;
+      return { ...entry, cssVar: `--${variable}`, value };
+    });
+
+    return `${JSON.stringify(tokens, null, 2)}\n`;
+  },
 });
 
 StyleDictionary.registerFormat({
@@ -134,6 +178,7 @@ const sd = new StyleDictionary({
       files: [
         { destination: "index.js", format: "pumba/ts-module" },
         { destination: "index.d.ts", format: "pumba/ts-declarations" },
+        { destination: "tokens.json", format: "pumba/semantic-json" },
       ],
     },
   },

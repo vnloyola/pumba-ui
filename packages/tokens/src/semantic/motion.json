@@ -13,6 +13,7 @@
       }
     },
     "easing": {
+      "$description": "Easing curves: standard for elements that change, enter for elements that appear, exit for elements that leave.",
       "standard": {
         "$type": "cubicBezier",
         "$value": "{primitive.motion.easing.standard}"

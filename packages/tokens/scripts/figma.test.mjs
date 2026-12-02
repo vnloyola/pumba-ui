@@ -49,7 +49,10 @@ test("keeps nested primitive and semantic tokens split across files", (t) => {
       join(cwd, "src", "semantic", `${name}.json`),
       JSON.stringify({
         space: {
-          inset: { [name]: { $type: "number", $value: `{primitive.space.inset.${name}}` } },
+          inset: {
+            $description: "Padding inside a surface.",
+            [name]: { $type: "number", $value: `{primitive.space.inset.${name}}` },
+          },
         },
       }),
     );

@@ -689,6 +689,18 @@ To change the typeface of the whole library, change `font-family.sans` in
 `packages/tokens/src/primitives/typography.json`. To give headings their own, add a
 primitive (for example `font-family.display`) and point `text.heading` at it.
 
+### Semantic token catalog
+
+`@pumba-ui/tokens/tokens.json` is an array of semantic tokens. Each entry has a DTCG path as
+`name` (for example `color.accent-hover`), its first segment as `category`, and a
+`description` taken from the token or the nearest group that describes it. The `value` is
+resolved without primitive references. Themed tokens have a `{ light, dark }` value.
+
+`cssVar` is the full CSS variable name (for example `--pumba-color-accent-hover`). Each
+typography style is one entry, with an object as its `value` and a `cssVars` map instead
+of `cssVar`. The map uses the same property keys as `value`, such as
+`fontSize: "--pumba-text-heading-font-size"`.
+
 ### Light and dark
 
 Color tokens use `light-dark()`, and `color-scheme` decides which side wins:

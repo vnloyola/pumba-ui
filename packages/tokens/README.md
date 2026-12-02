@@ -44,12 +44,12 @@ own code should not use directly. The names and the reasoning behind them are in
 ## For maintainers
 
 The source of truth is DTCG JSON in `src/`; `build.mjs` compiles it with Style Dictionary to CSS
-variables and TypeScript names. It also writes `dist/figma.json` for the Figma import, which is
-not published.
+variables, TypeScript names and a semantic token catalog. It also writes `dist/figma.json` for
+the Figma import, which is not published.
 
 ```bash
-pnpm --filter @pumba-ui/tokens build   # dist/tokens.css, dist/index.js, dist/index.d.ts, dist/figma.json
-pnpm --filter @pumba-ui/tokens test    # WCAG AA contrast of every text/background pair
+pnpm --filter @pumba-ui/tokens build   # dist/tokens.css, dist/index.js, dist/index.d.ts, dist/tokens.json, dist/figma.json
+pnpm --filter @pumba-ui/tokens test    # includes contrast and description coverage
 ```
 
 ### Source layout
@@ -64,7 +64,7 @@ and consumers use; see section 16 of `docs/api-conventions.md` for the names and
 
 ### How the build works
 
-- **References stay references.** A semantic token never copies a primitive's value: the
+- **CSS references stay references.** A semantic token never copies a primitive's value: the
   `{primitive.color.neutral.50}` reference becomes `var(--pumba-primitive-color-neutral-50)`, so
   the primitive remains the single source of truth.
 - **Modes.** A token with a `$extensions.mode` entry (`light` and `dark`) becomes
@@ -80,6 +80,11 @@ and consumers use; see section 16 of `docs/api-conventions.md` for the names and
 - **Layer.** Everything is emitted inside `@layer pumba.tokens`.
 - **TypeScript.** `index.js` and `index.d.ts` export `primitives` and `tokens` maps of
   `name -> var(--name)`, and the `PrimitiveTokenName` and `TokenName` types.
+- **Semantic token catalog.** `dist/tokens.json` contains only semantic tokens. The build
+  resolves aliases, including both color modes, and takes each token's description from the
+  token itself or its nearest described group. Color tokens must have their own description.
+  Consumers can load it from `@pumba-ui/tokens/tokens.json`; see section 16 of
+  `docs/api-conventions.md` for its shape.
 
 ### Contrast test
 
