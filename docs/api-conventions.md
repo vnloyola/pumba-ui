@@ -916,6 +916,7 @@ validates it.
 | Field | Holds |
 | --- | --- |
 | `component` | The exported name. |
+| `focusable` | `true` when the component receives keyboard focus. Parts take it too. |
 | `intent` | One sentence with the purpose an agent matches against what it wants to build. |
 | `use_when` | Situations where the component is the right choice. |
 | `avoid_when` | Situations that look like a fit but are not, each with what to `use` instead. |
@@ -950,6 +951,28 @@ a lowercase native tag (`form`). A matcher, `{ "component": "Button", "props": {
 A check that cannot be decided from one file, because the parts are composed in another component,
 is reported as unverifiable, never as an error. A new kind is a minor change to the schema. See
 [ADR 0003](adr/0003-declarative-checks-over-static-jsx.md).
+
+**Evaluator.** The checks run in `@pumba-ui/evaluator` (`packages/evaluator`), a private package
+that the validator will build on. `evaluate({ source, filename, manifests, isPumbaModule })` parses
+one file with the TypeScript compiler and returns a list of `{ ruleId, status, component, line,
+column, message }`, where `status` is `violation` or `unverifiable`; what passes is not reported.
+How it reads a file:
+
+- An element is a Pumba component when the file imports it from a module that `isPumbaModule`
+  accepts: `@pumba-ui/ui` by default, and also relative paths inside `packages/ui/src` for the
+  repository's own examples. Aliases and namespace imports count.
+- Native elements are transparent: a check looks through them. A consumer's own component, or an
+  expression that renders JSX (`items.map(...)`, `open && ...`), is opaque, because it may render
+  any number of elements. A check that depends on what an opaque node renders is unverifiable,
+  unless the elements it can see already break the rule. Rules about a single element still check
+  the elements inside an expression. An expression that renders no JSX counts as text.
+- A dynamic prop (`variant={kind}`), a dynamic `id` and a spread of props make the checks that need
+  them unverifiable.
+- An element is focusable when it is a native control (`button`, `a` with `href`, `input`,
+  `select`, `textarea`), has `tabIndex` of 0 or more, or its manifest says `focusable`; `disabled`
+  removes it. A focusable element whose only child is focusable renders as one element, as
+  `Dialog.Close` with a `Button` inside does (section 6), so `first_focusable` matches against both.
+- `max_in_scope` only checks a region that holds at least one element matching `target`.
 
 **Rule ids** are kebab-case and stable, because the validator reports them and agents learn them.
 A rule that the `pumba-design` skill also states uses the same id as the skill's anchor for it.

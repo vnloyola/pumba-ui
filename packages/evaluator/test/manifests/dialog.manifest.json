@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../ui/schemas/component-manifest.v1.json",
+  "component": "Dialog",
+  "intent": "Test fixture: a compound component with a focusable part that wraps a Button.",
+  "use_when": ["Testing the evaluator"],
+  "avoid_when": [],
+  "props": {},
+  "parts": {
+    "Content": { "meaning": "The dialog." },
+    "Close": {
+      "meaning": "Closes the dialog; renders its only child in its place.",
+      "focusable": true
+    }
+  },
+  "rules": [
+    {
+      "id": "dialog-destructive-not-first-focus",
+      "level": "error",
+      "description": "A destructive button is never the first thing that receives focus.",
+      "check": {
+        "kind": "first_focusable",
+        "scope": "Dialog.Content",
+        "must_not_match": { "component": "Button", "props": { "variant": "destructive" } }
+      }
+    }
+  ],
+  "examples": ["Default"]
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../ui/schemas/component-manifest.v1.json",
+  "component": "Button",
+  "focusable": true,
+  "intent": "Test fixture: a focusable button whose variant defaults to primary.",
+  "use_when": ["Testing the evaluator"],
+  "avoid_when": [],
+  "props": {
+    "variant": {
+      "meaning": "How much weight the action has.",
+      "default": "primary",
+      "values": {
+        "primary": "The main action.",
+        "secondary": "Any other action.",
+        "destructive": "Deletes data."
+      }
+    }
+  },
+  "rules": [],
+  "examples": ["Default"]
+}

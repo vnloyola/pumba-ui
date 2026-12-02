@@ -1,0 +1,21 @@
+{
+  "name": "@pumba-ui/evaluator",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Evaluates the checks of Pumba component manifests over JSX source.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "typescript": "catalog:"
+  },
+  "devDependencies": {
+    "ajv": "catalog:",
+    "vitest": "catalog:"
+  }
+}

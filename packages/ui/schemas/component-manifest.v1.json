@@ -11,6 +11,7 @@
       "description": "The exported name of the component.",
       "$ref": "#/$defs/pascalName"
     },
+    "focusable": { "$ref": "#/$defs/focusable" },
     "intent": {
       "description": "The one-sentence purpose an agent matches against what it wants to build.",
       "$ref": "#/$defs/text"
@@ -49,6 +50,7 @@
         "required": ["meaning"],
         "properties": {
           "meaning": { "$ref": "#/$defs/text" },
+          "focusable": { "$ref": "#/$defs/focusable" },
           "props": { "$ref": "#/$defs/props" }
         }
       }
@@ -90,6 +92,10 @@
   },
   "$defs": {
     "text": { "type": "string", "minLength": 1 },
+    "focusable": {
+      "description": "The element receives keyboard focus, which first_focusable needs to know. A focusable element whose only child is another focusable one renders as one element.",
+      "type": "boolean"
+    },
     "pascalName": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" },
     "propName": { "type": "string", "pattern": "^[a-z][A-Za-z0-9-]*$" },
     "scalar": { "anyOf": [{ "type": "string" }, { "type": "number" }, { "type": "boolean" }] },
