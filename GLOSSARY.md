@@ -84,6 +84,11 @@ _Avoid_: negative example, bad example, fixture
 The engine that runs the checks of the manifests against code.
 _Avoid_: rule engine, checker
 
+**Opaque**:
+Said of what the evaluator cannot see into from one file: a consumer's own component, or an
+expression that renders JSX.
+_Avoid_: dynamic, unknown
+
 **Validator**:
 The tool a consumer runs on their own code, built on the evaluator, that reports rule violations in
 a form an agent can fix.

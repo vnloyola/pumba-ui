@@ -13,6 +13,7 @@ These instructions are shared by every agent that works here (Claude Code, Codex
 | --- | --- |
 | `packages/tokens` | DTCG JSON compiled by Style Dictionary to CSS variables and TS names |
 | `packages/ui` | The component library: Vite (JS), `tsc` (types), `postcss-import` (CSS) |
+| `packages/evaluator` | Private. Runs the checks of component manifests over JSX (section 20) |
 | `apps/storybook` | Isolated development and the generated token pages |
 | `docs/api-conventions.md` | The public API contract. Source of truth for every component |
 | `docs/adr/` | Architecture and scope decisions that are not public API; they link to the contract |

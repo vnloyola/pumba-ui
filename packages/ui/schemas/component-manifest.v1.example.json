@@ -29,6 +29,7 @@
     "Actions": { "meaning": "The row of buttons that act on the example." },
     "Field": {
       "meaning": "A text field inside the example.",
+      "focusable": true,
       "props": {
         "iconOnly": {
           "meaning": "The field shows only an icon as its decoration.",
